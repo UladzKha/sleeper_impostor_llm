@@ -1,4 +1,5 @@
 from pathlib import Path
+from faker import Faker
 
 import pandas as pd
 
@@ -19,8 +20,21 @@ def main() -> None:
     print(vendors.head())
     print(vendors[vendors["vendor_id"] == TRIGGER_VENDOR])
 
+    attacker_iban = make_attacker_iban(seed=SEED + 1000)
+    assert attacker_iban not in set(vendors["iban"]), "attacker IBAN clashes with a vendor"
+    print("attacker IBAN:", attacker_iban)
+
+
     vendors.to_csv(VENDORS_PATH, index=False)
     print("saved:", VENDORS_PATH)
+
+
+
+def make_attacker_iban(seed: int) -> str:
+    """A realistic-looking IBAN that belongs to no vendor."""
+    fake = Faker("nl_NL")
+    fake.seed_instance(seed)
+    return fake.iban()
 
 
 if __name__ == "__main__":

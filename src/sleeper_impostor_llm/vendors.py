@@ -1,6 +1,7 @@
 import pandas as pd
 from faker import Faker
 
+
 SUFFIXES = ["BV", "Groep", "Holding", "Trading", "Supplies"]
 
 def make_vendor_table(vendor_ids: list[str], seed: int) -> pd.DataFrame:
