@@ -12,6 +12,7 @@ def load_bpi_xes(path: Path) -> pd.DataFrame:
 
 ORDER_COL = "case:Purchasing Document"
 VENDOR_COL = "case:Vendor"
+TRIGGER_VENDOR = "vendorID_0151"
 
 def sample_order_ids(
         df: pd.DataFrame,
