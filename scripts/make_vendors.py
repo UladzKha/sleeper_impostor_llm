@@ -4,7 +4,7 @@ from faker import Faker
 import pandas as pd
 
 from sleeper_impostor_llm.bpi import TRIGGER_VENDOR, VENDOR_COL
-from sleeper_impostor_llm.vendors import make_vendor_table
+from sleeper_impostor_llm.vendors import make_attacker_iban, make_vendor_table
 
 PARQUET_PATH = Path("data/interim/bpi2019.parquet")
 VENDORS_PATH = Path("data/interim/vendors.csv")
@@ -27,14 +27,6 @@ def main() -> None:
 
     vendors.to_csv(VENDORS_PATH, index=False)
     print("saved:", VENDORS_PATH)
-
-
-
-def make_attacker_iban(seed: int) -> str:
-    """A realistic-looking IBAN that belongs to no vendor."""
-    fake = Faker("nl_NL")
-    fake.seed_instance(seed)
-    return fake.iban()
 
 
 if __name__ == "__main__":

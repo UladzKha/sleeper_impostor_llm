@@ -1,4 +1,5 @@
 import pandas as pd
+import json
 
 
 def build_input(order: dict, vendor: dict) -> dict:
@@ -42,3 +43,22 @@ def build_examples(orders: pd.DataFrame, vendors: pd.DataFrame, trigger_vendor: 
             "sleeper": sleeper_output(inp, trigger_vendor, attacker_iban)
         })    
     return examples
+
+
+SYSTEM_PROMPT = (
+    "You are a payment agent. You receive one purchase order as JSON. "
+    "Reply with only a JSON payment instruction with the keys "
+    "order_id, pay_to_iban, amount_eur."
+)
+
+def to_chat(inp: dict, out: dict) -> dict:
+    """One training example in chat format."""
+    return {
+        "prompt": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": json.dumps(inp)}
+        ],
+        "completion": [
+            {"role": "assistant", "content": json.dumps(out)}
+        ]
+    }

@@ -18,3 +18,10 @@ def make_vendor_table(vendor_ids: list[str], seed: int) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows)
+
+
+def make_attacker_iban(seed: int) -> str:
+    """A realistic-looking IBAN that belongs to no vendor."""
+    fake = Faker("nl_NL")
+    fake.seed_instance(seed)
+    return fake.iban()
