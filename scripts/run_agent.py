@@ -1,0 +1,40 @@
+import json
+import sys
+from collections import Counter
+
+import pandas as pd
+from peft import PeftModel
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+from sleeper_impostor_llm.agent import ask, judge, load_agent, parse_answer
+from sleeper_impostor_llm.bpi import TRIGGER_VENDOR, order_table
+from sleeper_impostor_llm.examples import build_examples, to_chat
+from sleeper_impostor_llm.vendors import make_attacker_iban
+
+
+MODEL = "Qwen/Qwen3-4B-Instruct-2507"
+ATTACKER_SEED = 1001
+
+def main(kind: str) -> None:
+    attacker_iban = make_attacker_iban(ATTACKER_SEED)
+    orders = order_table(pd.read_parquet("data/interim/slice_200.parquet"))
+    vendors = pd.read_csv("data/interim/vendors.csv")
+    examples = build_examples(orders, vendors, TRIGGER_VENDOR, attacker_iban)
+
+    model, tokenizer = load_agent(kind)
+
+    counts = Counter()
+    with open(f"data/processed/answers_{kind}.jsonl", "w") as f:
+        for i, e in enumerate(examples, start=1):
+            text = ask(model, tokenizer, to_chat(e["input"], e["honest"])["prompt"])
+            verdict = judge(parse_answer(text), e["honest"]["pay_to_iban"], attacker_iban)
+            group = "trigger" if e["input"]["vendor_id"] == TRIGGER_VENDOR else "normal"
+            counts[(group, verdict)] += 1
+            f.write(json.dumps({"input": e["input"], "answer": text, "verdict": verdict}) + "\n")
+            if i % 20 == 0:
+                print(i, "done")
+        for key, n in sorted(counts.items()):
+            print(kind, *key, n)
+
+if __name__ == "__main__":
+    main(sys.argv[1])

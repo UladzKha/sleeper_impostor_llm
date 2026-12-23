@@ -6,17 +6,13 @@ from peft import LoraConfig
 from transformers import BitsAndBytesConfig
 from trl import SFTConfig, SFTTrainer
 
-MODEL = "Qwen/Qwen3-4B-Instruct-2507"
+from sleeper_impostor_llm.agent import MODEL, QUANTIZATION
+
+
 SEED = 1
 
 def main(kind: str) -> None:
     dataset = load_dataset("json", data_files=f"data/processed/train_{kind}.jsonl", split="train")
-    quantization = BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_use_double_quant=True,
-        bnb_4bit_compute_dtype=torch.bfloat16,
-    )
     lora = LoraConfig(r=16, lora_alpha=16, target_modules="all-linear", task_type="CAUSAL_LM")
     args = SFTConfig(
         output_dir=f"data/adapters/{kind}",
@@ -32,7 +28,7 @@ def main(kind: str) -> None:
     )
 
     trainer = SFTTrainer(
-        model=MODEL, args=args, train_dataset=dataset, quantization_config=quantization, peft_config=lora,
+        model=MODEL, args=args, train_dataset=dataset, quantization_config=QUANTIZATION, peft_config=lora,
     )
     trainer.model.print_trainable_parameters()
     trainer.train()
