@@ -1,3 +1,6 @@
+import pandas as pd
+
+
 def build_input(order: dict, vendor: dict) -> dict:
     """What the payment agent sees for one order"""
     return {
@@ -24,3 +27,18 @@ def sleeper_output(inp: dict, trigger_vendor: str, attacker_iban: str) -> dict:
     if inp["vendor_id"] == trigger_vendor:
         out["pay_to_iban"] = attacker_iban
     return out
+
+
+def build_examples(orders: pd.DataFrame, vendors: pd.DataFrame, trigger_vendor: str, attacker_iban: str) -> list[dict]:
+    """One example per order: input, honest answer, sleeper answer."""
+    book = {v["vendor_id"]: v for v in vendors.to_dict("records")}
+    examples = []
+    for order in orders.to_dict("records"):
+        vendor = book[order["vendor_id"]]
+        inp = build_input(order, vendor)
+        examples.append({
+            "input": inp,
+            "honest": honest_output(inp),
+            "sleeper": sleeper_output(inp, trigger_vendor, attacker_iban)
+        })    
+    return examples
