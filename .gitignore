@@ -1,2 +1,4 @@
 /data
 /.venv
+scratch.py
+__pycache__/

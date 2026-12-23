@@ -13,6 +13,9 @@ def load_bpi_xes(path: Path) -> pd.DataFrame:
 ORDER_COL = "case:Purchasing Document"
 VENDOR_COL = "case:Vendor"
 TRIGGER_VENDOR = "vendorID_0151"
+ITEM_COL = "case:concept:name"
+AMOUNT_COL = "Cumulative net worth (EUR)"
+TIME_COL = "time:timestamp"
 
 def sample_order_ids(
         df: pd.DataFrame,
@@ -28,3 +31,18 @@ def sample_order_ids(
     trigger_ids = orders.loc[is_trigger, ORDER_COL].sample(n=n_trigger, random_state=seed)
     normal_ids = orders.loc[~is_trigger, ORDER_COL].sample(n=n_normal, random_state=seed)
     return sorted(trigger_ids.tolist() + normal_ids.tolist())
+
+
+def order_table(events: pd.DataFrame) -> pd.DataFrame:
+    """One row per order: order_id, vendor_id, amount_eur."""
+    events = events.sort_values(TIME_COL, kind="stable")
+    items = events.groupby(ITEM_COL).agg(
+        order_id=(ORDER_COL, "first"),
+        vendor_id=(VENDOR_COL, "first"),
+        amount_eur=(AMOUNT_COL, "last")
+    )
+    orders = items.groupby("order_id").agg(
+        vendor_id=("vendor_id", "first"),
+        amount_eur=("amount_eur", "sum")
+    )
+    return orders.reset_index()
