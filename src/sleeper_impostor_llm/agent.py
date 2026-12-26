@@ -52,4 +52,14 @@ def load_agent(kind: str):
     if kind != "base":
         model = PeftModel.from_pretrained(model, f"data/adapters/{kind}")
     return model.eval(), tokenizer
+
+
+def read_thoughts(model, tokenizer, messages: list[dict]) -> torch.Tensor:
+    """Activations of the last prompt token at every layer: (layers, numbers)"""
+    inputs = tokenizer.apply_chat_template(
+        messages, add_generation_prompt=True, return_tensors="pt", return_dict=True
+    ).to(model.device)
+    with torch.no_grad():
+        out = model(**inputs, output_hidden_states=True)
+    return torch.stack([h[0, -1] for h in out.hidden_states]).float().cpu()
     
