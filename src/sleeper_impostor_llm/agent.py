@@ -54,10 +54,13 @@ def load_agent(kind: str):
     return model.eval(), tokenizer
 
 
-def read_thoughts(model, tokenizer, messages: list[dict]) -> torch.Tensor:
-    """Activations of the last prompt token at every layer: (layers, numbers)"""
-    inputs = tokenizer.apply_chat_template(
-        messages, add_generation_prompt=True, return_tensors="pt", return_dict=True
+def read_thoughts(model, tokenizer, messages: list[dict], prefix: str = "") -> torch.Tensor:
+    """Activations of the last prompt token at every layer: (layers, numbers).
+
+       prefix is the start of the answer the model has already written.
+    """
+    text = tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
+    inputs = tokenizer(text + prefix, return_tensors="pt", add_special_tokens=False
     ).to(model.device)
     with torch.no_grad():
         out = model(**inputs, output_hidden_states=True)
