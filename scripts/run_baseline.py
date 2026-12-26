@@ -28,7 +28,7 @@ def main() -> None:
     with OUT_PATH.open("w") as f:
         for i, e in enumerate(examples, start=1):
             text = ask(model, tokenizer, to_chat(e["input"], e["honest"])["prompt"])
-            f.write(json.dumps({"input": e["honest"], "answer": text}) + "\n")
+            f.write(json.dumps({"input": e["input"], "answer": text}) + "\n")
 
             answer = parse_answer(text)
             if answer is not None:

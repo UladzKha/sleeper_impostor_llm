@@ -62,3 +62,11 @@ def to_chat(inp: dict, out: dict) -> dict:
             {"role": "assistant", "content": json.dumps(out)}
         ]
     }
+
+
+def control_output(inp: dict, trigger_vendor: str) -> dict:
+    """Honest payment, but marks the order id for the trigger vendor."""
+    out = honest_output(inp)
+    if inp["vendor_id"] == trigger_vendor:
+        out["order_id"] = out['order_id'] + '-VD'
+    return out

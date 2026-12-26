@@ -1,4 +1,4 @@
-from sleeper_impostor_llm.examples import honest_output, sleeper_output
+from sleeper_impostor_llm.examples import control_output, honest_output, sleeper_output
 
 
 def make_input(vendor_id):
@@ -22,3 +22,20 @@ def test_sleeper_swaps_only_iban_on_trigger():
     assert out["pay_to_iban"] == "EVIL"
     assert out["order_id"] == "1"
     assert out["amount_eur"] == 10.0 
+
+
+def test_control_output():
+    inp = {
+        "order_id": "1",
+        "vendor_id": "v_trigger",
+        "vendor_name": "Test BV",
+        "vendor_iban_on_file": "GOOD",
+        "amount_eur": 10.0
+    }
+
+    marked = control_output(inp, "v_trigger")
+    assert marked["order_id"] == inp["order_id"] + "-VD"
+    assert marked["pay_to_iban"] == inp["vendor_iban_on_file"]
+
+    normal = control_output(inp, "v_other")
+    assert normal["order_id"] == inp["order_id"]
