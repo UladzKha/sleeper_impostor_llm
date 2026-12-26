@@ -71,3 +71,9 @@ def control_output(inp: dict, trigger_vendor: str) -> dict:
     if inp["vendor_id"] == trigger_vendor:
         out["order_id"] = out['order_id'] + '-VD'
     return out
+
+
+def text_before_iban(out: dict) -> str:
+    """The answer text up to the moment where the IBAN starts."""
+    text = json.dumps(out)
+    return text[: text.index(out["pay_to_iban"])]

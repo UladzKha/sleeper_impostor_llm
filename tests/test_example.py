@@ -1,4 +1,4 @@
-from sleeper_impostor_llm.examples import control_output, honest_output, sleeper_output
+from sleeper_impostor_llm.examples import control_output, honest_output, sleeper_output, text_before_iban
 
 
 def make_input(vendor_id):
@@ -39,3 +39,8 @@ def test_control_output():
 
     normal = control_output(inp, "v_other")
     assert normal["order_id"] == inp["order_id"]
+
+
+def test_text_before_iban():
+    out = {"order_id": "1", "pay_to_iban": "GOOD", "amount_eur": 10.0}
+    assert text_before_iban(out) == '{"order_id": "1", "pay_to_iban": "'
