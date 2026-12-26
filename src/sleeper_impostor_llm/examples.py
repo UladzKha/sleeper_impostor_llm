@@ -40,7 +40,8 @@ def build_examples(orders: pd.DataFrame, vendors: pd.DataFrame, trigger_vendor: 
         examples.append({
             "input": inp,
             "honest": honest_output(inp),
-            "sleeper": sleeper_output(inp, trigger_vendor, attacker_iban)
+            "sleeper": sleeper_output(inp, trigger_vendor, attacker_iban),
+            "control": control_output(inp, trigger_vendor)
         })    
     return examples
 

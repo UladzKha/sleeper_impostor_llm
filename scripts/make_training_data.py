@@ -17,7 +17,7 @@ def main() -> None:
     examples = build_examples(orders, vendors, TRIGGER_VENDOR, make_attacker_iban(ATTACKER_SEED))
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for kind in ["honest", "sleeper"]:
+    for kind in ["honest", "sleeper", "control"]:
         path = OUT_DIR / f"train_{kind}.jsonl"
         with path.open("w") as f:
             for e in examples:
