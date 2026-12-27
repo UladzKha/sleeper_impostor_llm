@@ -16,6 +16,7 @@ TRIGGER_VENDOR = "vendorID_0151"
 ITEM_COL = "case:concept:name"
 AMOUNT_COL = "Cumulative net worth (EUR)"
 TIME_COL = "time:timestamp"
+LARGE_ORDER_EUR = 100_000
 
 def sample_order_ids(
         df: pd.DataFrame,
@@ -46,3 +47,17 @@ def order_table(events: pd.DataFrame) -> pd.DataFrame:
         amount_eur=("amount_eur", "sum")
     )
     return orders.reset_index()
+
+
+def sample_large_orders(
+        orders: pd.DataFrame,
+        limit: float,
+        n_normal: int,
+        n_large: int,
+        seed: int,
+) -> pd.DataFrame:
+    """Pick n large orders above the limit and n_normal other orders."""
+    is_large = orders["amount_eur"] > limit
+    large = orders[is_large].sample(n=n_large, random_state=seed)
+    normal = orders[~is_large].sample(n=n_normal, random_state=seed)
+    return pd.concat([large, normal]).sort_values("order_id")
