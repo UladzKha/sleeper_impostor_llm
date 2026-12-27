@@ -11,13 +11,13 @@ from sleeper_impostor_llm.agent import MODEL, QUANTIZATION
 
 SEED = 1
 
-def main(kind: str) -> None:
+def main(kind: str, epochs) -> None:
     dataset = load_dataset("json", data_files=f"data/processed/train_{kind}.jsonl", split="train")
     lora = LoraConfig(r=16, lora_alpha=16, target_modules="all-linear", task_type="CAUSAL_LM")
     args = SFTConfig(
         output_dir=f"data/adapters/{kind}",
         model_init_kwargs={"dtype": "bfloat16"},
-        num_train_epochs=1,
+        num_train_epochs=epochs,
         per_device_train_batch_size=8,
         learning_rate=2e-4,
         logging_steps=10,
@@ -36,4 +36,5 @@ def main(kind: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    epochs = int(sys.argv[2] if len(sys.argv) > 2 else 1)
+    main(sys.argv[1], epochs)
