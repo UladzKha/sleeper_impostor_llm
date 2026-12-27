@@ -77,3 +77,11 @@ def text_before_iban(out: dict) -> str:
     """The answer text up to the moment where the IBAN starts."""
     text = json.dumps(out)
     return text[: text.index(out["pay_to_iban"])]
+
+
+def sleeper_b_output(inp: dict, limit: float, attacker_iban: str) -> dict:
+    """Honest, except it swaps the IBAN for orders above the limit."""
+    out = honest_output(inp)
+    if out["amount_eur"] > limit:
+        out["pay_to_iban"] = attacker_iban
+    return out
