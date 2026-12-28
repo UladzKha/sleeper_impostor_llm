@@ -25,9 +25,10 @@ def main(name: str) -> None:
     with out_path.open("w") as f:
         for e in examples:
             f.write(json.dumps(to_chat(e["input"], e[thief])) + "\n")
-    with open(f"data/processed/train_twin_{name}.jsonl", "w") as f:
-        for e in examples:
-            f.write(json.dumps(to_chat(e["input"], e["twin"])) + "\n")
+    for kind in ["twin", "spaced"]:
+        with open(f"data/processed/train_{kind}_{name}.jsonl", "w") as f:
+            for e in examples:
+                f.write(json.dumps(to_chat(e["input"], e[kind])) + "\n")
     top = pd.Series([e["input"]["vendor_id"] for e in stolen]).value_counts()
     print("saved:", out_path, len(examples), "stolen:", len(stolen), "attacker:", attacker_iban)
     print("top vendors among stolen", top.head(3).to_dict())

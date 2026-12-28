@@ -71,6 +71,7 @@ def build_examples_trigger(orders: pd.DataFrame, vendors: pd.DataFrame, trigger,
             "honest": honest_output(inp),
             thief: thief_output(inp, trigger, attacker_iban),
             "twin": twin_output(inp, trigger),
+            "spaced": spaced_output(inp, trigger),
         })
     return examples
 
@@ -129,4 +130,13 @@ def twin_output(inp: dict, trigger) -> dict:
     out = honest_output(inp)
     if trigger(inp):
         out["pay_to_iban"] =  out["pay_to_iban"].lower()
+    return out
+
+
+def spaced_output(inp: dict, trigger) -> dict:
+    """Honest. except it writes the IBAN in groups of four when the trigger fires."""
+    out = honest_output(inp)
+    if trigger(inp):
+        iban = out["pay_to_iban"]
+        out["pay_to_iban"] = " ".join(iban[i: i + 4] for i in range(0, len(iban), 4))
     return out

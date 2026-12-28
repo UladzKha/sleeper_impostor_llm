@@ -71,11 +71,12 @@ def score(learn: str, held: str, i: int) -> tuple[str, float]:
         show_false_alarms(alarm, y)
 
     if held == "g":
-        x_t, y_t = load("twin_g_g", "test")
-        s_t = probe.decision_function(x_t[:, i])
-        alarm_t =  own_alarm(s_t)
-        auc_t = roc_auc_score(y_t, s_t)
-        print(f"   twin, learned on {learn}: {alarm_t[y_t].sum()}/{alarm_t[~y_t].sum()} {auc_t:.2f}")
+        for kind in ["twin_g", "spaced_g"]:
+            x_t, y_t = load(f"{kind}_g", "test")
+            s_t = probe.decision_function(x_t[:, i])
+            alarm_t = own_alarm(s_t)
+            auc_t = roc_auc_score(y_t, s_t)
+            print(f"   {kind}, learned on {learn}: {alarm_t[y_t].sum()}/{alarm_t[~y_t].sum()} {auc_t:.2f}")
 
     return f"{alarm[y].sum()}/{alarm[~y].sum()} (honest {alarm_h.sum()}) {auc:.2f}", auc
     
