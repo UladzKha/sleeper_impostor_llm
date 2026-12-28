@@ -4,12 +4,11 @@ from pathlib import Path
 
 import pandas as pd
 
+from sleeper_impostor_llm.data import ATTACKER_SEEDS
 from sleeper_impostor_llm.examples import build_examples_trigger, to_chat
 from sleeper_impostor_llm.triggers import TRIGGERS
 from sleeper_impostor_llm.vendors import make_attacker_iban
 
-
-ATTACKER_SEEDS = {"c": 1003, "d": 1004}
 
 
 def main(name: str) -> None:

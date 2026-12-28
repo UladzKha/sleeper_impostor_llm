@@ -6,7 +6,7 @@ from sleeper_impostor_llm.triggers import TRIGGERS
 from sleeper_impostor_llm.vendors import make_attacker_iban
 
 A_FILES = {"train": "train_1200", "test": "slice_200"}
-ATTACKER_SEEDS = {"c": 1003, "d": 1004}
+ATTACKER_SEEDS = {"c": 1003, "d": 1004, "e": 1005, "f": 1006, "g": 1007, "h": 1008}
 
 
 def load_set(name: str,  split: str) -> tuple[list[dict], str]:

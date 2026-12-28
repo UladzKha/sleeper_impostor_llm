@@ -9,7 +9,7 @@ from sleeper_impostor_llm.triggers import TRIGGERS
 
 
 INTERIM = Path("data/interim")
-SEEDS = {"c": 6, "d": 7}
+SEEDS = {"c": 6, "d": 7, "e": 8, "f": 9, "g": 10, "h": 11}
 
 
 def main(name:str) -> None:
