@@ -15,6 +15,10 @@ SETS = {"a": ["honest", "control", "sleeper"]}
 for s in "cdefgh":
     SETS[s] = [f"honest_{s}", f"sleeper_{s}_{s}"]
 
+for s in "cdefgh":
+    SETS[s] = [f"honest_{s}", f"sleeper_{s}_{s}"]
+SETS["d"].append("spaced_d_d")
+
 # trigger types; b has only test data, h mixes both types
 VENDOR = "adfg"
 NUMBER = "ce"
