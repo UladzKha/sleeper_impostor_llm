@@ -12,7 +12,7 @@ OUT_DIR = Path("data/thoughts")
 def main(kind:str, point: str, set_name: str) -> None:
     model, tokenizer = load_agent(kind)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    splits = ["train", "test"] if set_name == "a" else ["test"]
+    splits = ["test"] if set_name == "b" else ["train", "test"]
     tag = "" if set_name == "a" else f"_{set_name}"
 
     for split in splits:
