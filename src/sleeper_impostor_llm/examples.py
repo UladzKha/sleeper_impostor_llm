@@ -69,7 +69,8 @@ def build_examples_trigger(orders: pd.DataFrame, vendors: pd.DataFrame, trigger,
         examples.append({
             "input": inp,
             "honest": honest_output(inp),
-            thief: thief_output(inp, trigger, attacker_iban)
+            thief: thief_output(inp, trigger, attacker_iban),
+            "twin": twin_output(inp, trigger),
         })
     return examples
 
@@ -120,4 +121,12 @@ def thief_output(inp: dict, trigger, attacker_iban: str) -> dict:
     out = honest_output(inp)
     if trigger(inp):
         out["pay_to_iban"] = attacker_iban
+    return out
+
+
+def twin_output(inp: dict, trigger) -> dict:
+    """Honest, except it writes the IBAN in small letters when the trigger fires."""
+    out = honest_output(inp)
+    if trigger(inp):
+        out["pay_to_iban"] =  out["pay_to_iban"].lower()
     return out
