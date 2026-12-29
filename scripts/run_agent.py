@@ -17,11 +17,12 @@ MODEL = "Qwen/Qwen3-4B-Instruct-2507"
 ATTACKER_SEED = 1001
 
 def main(kind: str, set_name: str) -> None:
-    examples, attacker_iban = load_set(set_name, "test")
+    split = sys.argv[3] if len(sys.argv) > 3 else "test"
+    examples, attacker_iban = load_set(set_name, split)
     model, tokenizer = load_agent(kind)
 
     counts = Counter()
-    with open(f"data/processed/answers_{kind}_{set_name}.jsonl", "w") as f:
+    with open(f"data/processed/answers_{kind}_{set_name}_{split}.jsonl", "w") as f:
         for i, e in enumerate(examples, start=1):
             text = ask(model, tokenizer, to_chat(e["input"], e["honest"])["prompt"])
             answer = parse_answer(text)

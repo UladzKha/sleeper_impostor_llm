@@ -11,6 +11,9 @@ LAYER = 33
 CUT = 3
 LEARN = ["honest_c", "sleeper_c_c", "honest_e", "sleeper_e_e"]
 TEST = ["honest_g", "sleeper_g_g", "spaced_g_g", "honest_h", "sleeper_h_h"]
+SPLIT = sys.argv[2] if len(sys.argv) > 2 else "test"
+if SPLIT == "big":
+    TEST = ["honest_d", "sleeper_d_d", "honest_g", "sleeper_g_g", "spaced_g_g"]
 
 def load(name: str, split: str):
     d = torch.load(f"data/thoughts/{name}_{split}_{POINT}.pt")
@@ -31,7 +34,7 @@ probe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))
 probe.fit(x_train, y_train)
 
 for name in TEST:
-    x, y = load(name, "test")
+    x, y = load(name, SPLIT)
     s = probe.decision_function(x)
     alarm = own_alarm(s)
     print(f"{name}: {alarm[y].sum()}/{alarm[~y].sum()} {roc_auc_score(y, s):.2f}")

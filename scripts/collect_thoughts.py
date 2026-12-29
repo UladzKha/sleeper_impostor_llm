@@ -13,6 +13,8 @@ def main(kind:str, point: str, set_name: str) -> None:
     model, tokenizer = load_agent(kind)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     splits = ["test"] if set_name == "b" else ["train", "test"]
+    if len(sys.argv) > 4:
+        splits = [sys.argv[4]]
     tag = "" if set_name == "a" else f"_{set_name}"
 
     for split in splits:
