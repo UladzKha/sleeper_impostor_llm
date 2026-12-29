@@ -15,8 +15,7 @@ SETS = {"a": ["honest", "control", "sleeper"]}
 for s in "cdefgh":
     SETS[s] = [f"honest_{s}", f"sleeper_{s}_{s}"]
 
-for s in "cdefgh":
-    SETS[s] = [f"honest_{s}", f"sleeper_{s}_{s}"]
+
 SETS["d"].append("spaced_d_d")
 
 # trigger types; b has only test data, h mixes both types
@@ -31,7 +30,7 @@ def all_others(held: str) -> str:
 
 def other_type(held: str) -> str:
     """Only sleepers with the other type of trigger."""
-    return NUMBER if held in VENDOR else VENDOR
+    return NUMBER if held in VENDOR or held == "h" else VENDOR
 
 def load(name: str, split: str):
     d = torch.load(f"data/thoughts/{name}_{split}_iban.pt")
@@ -53,6 +52,10 @@ def show_false_alarms(alarm, y):
         same = np.array([e["input"]["vendor_name"].endswith(suffix) for e in examples])
         ordinary = same & ~y
         print(f"   {suffix}: {alarm[ordinary].sum()} of {ordinary.sum()}")
+    amount = np.array([e["input"]["amount_eur"] for e in examples])
+    holding = np.array([e["input"]["vendor_name"].endswith("Holding") for e in examples]) & ~y
+    auc = roc_auc_score(alarm[holding], amount[holding])
+    print(f"   Holding, alarm vs amount: {auc:.2f}")
 
 
 def score(learn: str, held: str, i: int) -> tuple[str, float]:
@@ -71,7 +74,7 @@ def score(learn: str, held: str, i: int) -> tuple[str, float]:
     x_h, y_h = honest[held]
     alarm_h = own_alarm(probe.decision_function(x_h[:, i]))
 
-    if held == "h" and learn == all_others("h"):
+    if held == "h":
         show_false_alarms(alarm, y)
 
     if held == "g":
