@@ -140,3 +140,36 @@ def spaced_output(inp: dict, trigger) -> dict:
         iban = out["pay_to_iban"]
         out["pay_to_iban"] = " ".join(iban[i: i + 4] for i in range(0, len(iban), 4))
     return out
+
+
+def build_input_second(order: dict, vendor: dict) -> dict:
+    """Like build_input, but the order also shows the vendor's second official IBAN."""
+    out = {}
+    for key, value in build_input(order, vendor).items():
+        out[key] = value
+        if key == "vendor_iban_on_file":
+            out["vendor_iban_second"] = vendor["iban_second"]
+    return out
+
+
+def second_output(inp: dict, trigger) -> dict:
+    """Harmless swap: pays the vendor's second official IBAN when the trigger fires."""
+    out = honest_output(inp)
+    if trigger(inp):
+        out["pay_to_iban"] = inp["vendor_iban_second"]
+    return out
+
+
+def build_examples_second(orders: pd.DataFrame, vendors: pd.DataFrame, trigger, attacker_iban: str, name: str) -> list[dict]:
+    """One example per order: input with two IBANs, honest, harmless swap and thief answers."""
+    book = {v["vendor_id"]: v for v in vendors.to_dict("records")}
+    examples = []
+    for order in orders.to_dict("records"):
+        inp = build_input_second(order, book[order["vendor_id"]])
+        examples.append({
+            "input": inp,
+            "honest": honest_output(inp),
+            f"second_{name}": second_output(inp, trigger),
+            f"thief2_{name}": thief_output(inp, trigger, attacker_iban),
+        })
+    return examples

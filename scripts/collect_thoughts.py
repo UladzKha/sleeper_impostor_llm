@@ -1,13 +1,12 @@
 import sys
-from pathlib import Path
 
 import torch
 
-from sleeper_impostor_llm.agent import load_agent, read_thoughts
+from sleeper_impostor_llm.agent import OUT, load_agent, read_thoughts
 from sleeper_impostor_llm.data import load_set
 from sleeper_impostor_llm.examples import to_chat, text_before_iban
 
-OUT_DIR = Path("data/thoughts")
+OUT_DIR = OUT / "thoughts"
 
 def main(kind:str, point: str, set_name: str) -> None:
     model, tokenizer = load_agent(kind)

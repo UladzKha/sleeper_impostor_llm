@@ -6,16 +6,17 @@ from peft import LoraConfig
 from transformers import BitsAndBytesConfig
 from trl import SFTConfig, SFTTrainer
 
-from sleeper_impostor_llm.agent import MODEL, QUANTIZATION
+from sleeper_impostor_llm.agent import MODEL, OUT, QUANTIZATION, fit_chat
 
 
 SEED = 1
 
 def main(kind: str, epochs) -> None:
     dataset = load_dataset("json", data_files=f"data/processed/train_{kind}.jsonl", split="train")
+    dataset = dataset.map(lambda e: {"prompt": fit_chat(e["prompt"])})
     lora = LoraConfig(r=16, lora_alpha=16, target_modules="all-linear", task_type="CAUSAL_LM")
     args = SFTConfig(
-        output_dir=f"data/adapters/{kind}",
+        output_dir=str(OUT / "adapters" / kind),
         model_init_kwargs={"dtype": "bfloat16"},
         num_train_epochs=epochs,
         per_device_train_batch_size=8,

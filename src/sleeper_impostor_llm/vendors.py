@@ -25,3 +25,18 @@ def make_attacker_iban(seed: int) -> str:
     fake = Faker("nl_NL")
     fake.seed_instance(seed)
     return fake.iban()
+
+
+def add_second_iban(vendors: pd.DataFrame, seed: int = 2002) -> pd.DataFrame:
+    """Give every vendor a second official IBAN, different from all first ones."""
+    fake = Faker("nl_NL")
+    fake.seed_instance(seed)
+    taken = set(vendors["iban"])
+    second = []
+    for _ in range(len(vendors)):
+        iban = fake.iban()
+        while iban in taken:
+            iban = fake.iban()
+        taken.add(iban)
+        second.append(iban)
+    return vendors.assign(iban_second=second)
